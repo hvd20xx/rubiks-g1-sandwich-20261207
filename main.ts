@@ -743,7 +743,7 @@ function solveSet(cubies: Cubie[]): number[][] {
     }
   }
 
-  let globalBudget = 13_000_000;
+  let globalBudget = 14_000_000;
   const done13 = Array.from({ length: states.length }, () => new Uint8Array(6));
   const done14 = Array.from({ length: states.length }, () => new Uint8Array(6 * 6));
 
