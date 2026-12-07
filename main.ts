@@ -731,7 +731,6 @@ function solveSet(cubies: Cubie[]): number[][] {
     return { views, bestSol, bestLen };
   });
 
-  // Wave 1: Complete K = 1..12 (b = 0..min(4, K>>1)) on every cube (~2.2s total across all 10 cubes!)
   for (const st of states) {
     if (!st.views) continue;
     for (let K = 1; K <= 12; K++) {
@@ -744,13 +743,11 @@ function solveSet(cubies: Cubie[]): number[][] {
     }
   }
 
-  // Post-Wave-1 deterministic budget: 11,500,000 work units (~18.5s total wall time, inside 1/3 of 60s budget!)
-  let globalBudget = 11_500_000;
+  let globalBudget = 13_000_000;
   const done13 = Array.from({ length: states.length }, () => new Uint8Array(6));
   const done14 = Array.from({ length: states.length }, () => new Uint8Array(6 * 6));
 
-  // Phase A: Eliminate EVERY bestLen >= 19 cube FIRST using highest-ROI order [3, 2, 0, 1, 4]!
-  for (const b of [3, 2, 0, 1, 4]) {
+  for (const b of [3, 2, 1, 0, 4]) {
     if (globalBudget <= 0) break;
     for (let i = 0; i < states.length; i++) {
       const st = states[i];
@@ -759,7 +756,7 @@ function solveSet(cubies: Cubie[]): number[][] {
       if (st.bestLen >= 19) done13[i][b] = 1;
     }
   }
-  // View-interleaved K = 14 across any cube STILL >= 19 so one slow view never starves another cube!
+
   for (const b of [4, 3, 2, 1]) {
     for (let v = 0; v < 6; v++) {
       if (globalBudget <= 0) break;
@@ -772,7 +769,6 @@ function solveSet(cubies: Cubie[]): number[][] {
     }
   }
 
-  // Phase B: Run K = 13 (without ever repeating already-completed (i, b)!) on bestLen === 18 -> 17, then 17 -> 16!
   for (const targetFrom of [18, 17, 16]) {
     for (const b of [3, 2, 1, 0, 4]) {
       if (globalBudget <= 0) break;
@@ -785,7 +781,6 @@ function solveSet(cubies: Cubie[]): number[][] {
     }
   }
 
-  // Phase C: Spend remaining deterministic budget view-interleaved on K = 14 upgrading bestLen === 18 -> 17, then 17 -> 16!
   for (const targetFrom of [18, 17]) {
     for (const b of [4, 3, 2, 1, 0]) {
       for (let v = 0; v < 6; v++) {
